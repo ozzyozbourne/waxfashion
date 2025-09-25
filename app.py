@@ -107,12 +107,8 @@ if st.session_state.phase == "setup":
     with col3:
         selected_theme = st.selectbox("Theme", themes)
 
-    user_prompt = st.text_area("Enter your custom prompt:", value="African Wax pattern with geometric designs")
-    
-    # Combine user input with dropdown selections
-    prompt = f"{user_prompt}, {selected_theme} style, {selected_color} colors, with {selected_shape} shapes"
-    
-    st.markdown("### Final Prompt")
+    prompt = f"Generate a {selected_theme} {selected_color} African Wax pattern with {selected_shape}."
+    st.markdown("### Prompt")
     st.info(prompt)
 
     num_images = st.number_input("How many images to generate?", min_value=1, max_value=3, value=1)
