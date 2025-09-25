@@ -74,11 +74,6 @@ if "phase" not in st.session_state:
     st.session_state.index = 0
     st.session_state.prompt = ""
 
-# --- Dropdown options ---
-colors = ["Red", "Blue", "Yellow", "Green", "Multicolor"]
-shapes = ["Circles", "Squares", "Triangles", "Spirals", "Waves"]
-themes = ["Traditional", "Modern", "Abstract"]
-
 # --- Example Pattern URLs ---
 example_images = [
     {
@@ -99,27 +94,28 @@ example_images = [
 if st.session_state.phase == "setup":
     st.title("Create Your Own African Wax Pattern")
 
-    col1, col2, col3 = st.columns(3)
-    with col1:
-        selected_color = st.selectbox("Color", colors)
-    with col2:
-        selected_shape = st.selectbox("Shape", shapes)
-    with col3:
-        selected_theme = st.selectbox("Theme", themes)
+    # Simple prompt input
+    st.markdown("### Enter Your Prompt")
+    prompt = st.text_area(
+        "Describe the pattern you want to generate:",
+        value="Generate a traditional red African Wax pattern with circles.",
+        height=100,
+        help="Be specific about colors, shapes, themes, and style you want. Example: 'A vibrant blue and yellow geometric African wax print with triangular motifs and traditional symbols'"
+    )
 
-    prompt = f"Generate a {selected_theme} {selected_color} African Wax pattern with {selected_shape}."
-    st.markdown("### Prompt")
-    st.info(prompt)
+    # Validation
+    if len(prompt.strip()) < 10:
+        st.warning("Please enter a more detailed prompt (at least 10 characters)")
 
     num_images = st.number_input("How many images to generate?", min_value=1, max_value=3, value=1)
     st.caption("⚠️ Note - Each image may take up to 5 minutes to generate. Maximum 3 images per batch.")
 
-    if st.button("Generate"):
+    if st.button("Generate", disabled=len(prompt.strip()) < 10):
         images = []
         status = st.empty()
         elapsed_text = st.empty()
 
-        st.session_state.prompt = prompt  # Save the prompt
+        st.session_state.prompt = prompt.strip()  # Save the prompt
 
         # Show previous example patterns
         st.markdown("### Previous Examples")
@@ -135,7 +131,9 @@ if st.session_state.phase == "setup":
 
             def worker():
                 try:
-                    img_bytes = generate_image(f"{prompt} Variation {i} {random.randint(0, 99999)}")
+                    # Add variation to avoid duplicate images
+                    varied_prompt = f"{prompt.strip()} Variation {i} {random.randint(0, 99999)}"
+                    img_bytes = generate_image(varied_prompt)
                     result["bytes"] = img_bytes
                 except Exception as e:
                     result["error"] = str(e)
